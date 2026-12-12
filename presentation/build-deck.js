@@ -135,12 +135,14 @@ const shortSid = (s) => s;
 const authTimeText = (s) => (s || '').replace(/\s*\(\d+\)\s*$/, '');
 
 // =================================================================== 1. 표지
-pres.addSection({ title: '표지 · 개요' });
+pres.addSection({ title: '표지' });
 {
-  const s = pres.addSlide({ masterName: 'TITLE_DARK', sectionTitle: '표지 · 개요' });
+  const s = pres.addSlide({ masterName: 'TITLE_DARK', sectionTitle: '표지' });
   s.addText('Keycloak 기반 SSO 구축 및 동작 검증', { placeholder: 'title' });
   s.addText('서비스 A · CryptoVault (AES-256-GCM 암호화 메모)\n서비스 B · SignDesk (Ed25519 전자서명)', { placeholder: 'body' });
-  s.addText('[과목명]   ·   [이름]   ·   [학번]   ·   2026. 12', { x: 0.7, y: 5.75, w: 7.6, h: 0.4, fontSize: 14, color: C.background2, margin: 0, isTextBox: true, objectName: 'cover-meta' });
+  // 과목명·이름·학번은 저장소에 넣지 않고 환경변수로 받는다 (없으면 빈칸 표시)
+  const cover = [process.env.COURSE_NAME || '[과목명]', process.env.AUTHOR_NAME || '[이름]', process.env.STUDENT_ID || '[학번]', '2026. 12'];
+  s.addText(cover.join('   ·   '), { x: 0.7, y: 5.75, w: 7.6, h: 0.4, fontSize: 14, color: C.background2, margin: 0, isTextBox: true, objectName: 'cover-meta' });
   // 오른쪽: 구성 모티프 (Keycloak 중심, A/B 연결)
   const kc = { x: 9.55, y: 1.55, d: 1.7 };
   const a = { x: 8.7, y: 4.35, d: 1.5 };
@@ -155,43 +157,6 @@ pres.addSection({ title: '표지 · 개요' });
   s.addText([{ text: 'B', options: { bold: true, fontSize: 26, breakLine: true } }, { text: 'SignDesk', options: { fontSize: 11 } }], { x: b.x, y: b.y, w: b.d, h: b.d, color: C.background1, align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: 'cover-b-t' });
   s.addText('한 번 로그인으로 두 서비스 이용', { x: 8.6, y: 6.15, w: 4.0, h: 0.35, fontSize: 13, italic: true, color: 'FCD34D', align: 'center', margin: 0, isTextBox: true, objectName: 'cover-tag' });
   s.addNotes('Keycloak을 인증 서버로 두고 두 개의 웹 서비스에 SSO를 적용한 실습 발표입니다. 서비스 A는 AES-256-GCM으로 메모를 암호화해 저장하는 CryptoVault, 서비스 B는 Ed25519 전자서명으로 문서 위변조를 검증하는 SignDesk입니다.');
-}
-
-// =================================================================== 2. 수행 요약
-{
-  const s = contentSlide('표지 · 개요', '과제 수행 요약');
-  const items = [
-    ['웹 서비스 A · B 구현', 'CryptoVault(암호화 메모) · SignDesk(전자서명)\nNode.js 20 + Express, Docker 컨테이너'],
-    ['Keycloak 인증 연동', 'OIDC Authorization Code + PKCE(S256)\n서비스별 Confidential Client'],
-    ['SSO 동작 검증', 'A 로그인 후 B 접속 시 로그인 화면 0회\n두 서비스의 Keycloak sid · auth_time 동일'],
-    ['로그아웃 · 새 세션 테스트', 'SSO 로그아웃 → 백채널 로그아웃 전파\n새 브라우저 세션은 다시 인증 요구'],
-    ['SSO 동작 원리 정리', 'IdP 세션 쿠키 + 서명된 토큰 검증\n+ 로그아웃 전파 구조 설명'],
-    ['가점 #2 · 암호학 기술', 'AES-256-GCM · HKDF · Ed25519\nSHA-256 · RS256 JWT · PKCE · HMAC'],
-  ];
-  const colX = [0.5, 4.55];
-  const rowY = [1.45, 3.25, 5.05];
-  items.forEach(([t, d], i) => {
-    const x = colX[i % 2];
-    const y = rowY[Math.floor(i / 2)];
-    card(s, { x, y, w: 3.8, h: 1.55 });
-    badge(s, i + 1, x + 0.22, y + 0.22, i === 5 ? C.accent3 : C.text2, 0.42);
-    s.addText(t, { x: x + 0.8, y: y + 0.2, w: 2.85, h: 0.45, fontSize: 15, bold: true, color: C.text2, margin: 0, valign: 'middle', isTextBox: true, objectName: oname('sum-title') });
-    s.addText(d, { x: x + 0.8, y: y + 0.7, w: 2.9, h: 0.75, fontSize: 11.5, color: C.text1, margin: 0, valign: 'top', isTextBox: true, objectName: oname('sum-desc') });
-  });
-  // 오른쪽 수치 패널
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 8.75, y: 1.45, w: 4.08, h: 5.15, rectRadius: 0.1, fill: { color: C.text2 }, line: { type: 'none' }, objectName: 'stat-panel' });
-  const passed = R.checks.filter((c) => c.pass).length;
-  const stats = [
-    [`${passed} / ${R.checks.length}`, '자동 검증 항목 통과 (Playwright)', 'FCD34D'],
-    [`${fs.readdirSync(SHOTS).filter((f) => f.endsWith('.png')).length}장`, '실행 화면 자동 캡처', '5EEAD4'],
-    ['3개', '컨테이너 (Keycloak · 서비스 A · B)', 'C4B5FD'],
-  ];
-  stats.forEach(([v, l, col], i) => {
-    const y = 1.75 + i * 1.6;
-    s.addText(v, { x: 9.1, y, w: 3.5, h: 0.85, fontSize: 44, bold: true, color: col, margin: 0, isTextBox: true, objectName: oname('stat-v') });
-    s.addText(l, { x: 9.1, y: y + 0.85, w: 3.5, h: 0.4, fontSize: 13, color: C.background2, margin: 0, isTextBox: true, objectName: oname('stat-l') });
-  });
-  s.addNotes('과제 요구사항 여섯 가지를 모두 수행했습니다. 특히 SSO 검증은 사람이 눈으로만 확인하지 않고 Playwright로 브라우저를 자동 조작해 20개 항목을 판정했고, 그 과정의 화면을 자동으로 캡처해 발표자료에 사용했습니다.');
 }
 
 // =================================================================== 3. 시스템 구성도
@@ -237,39 +202,28 @@ pres.addSection({ title: '시스템 구성 · 환경' });
 
 // =================================================================== 4. 구현 환경
 {
-  const s = contentSlide('시스템 구성 · 환경', '구현 환경');
-  const rows = [
-    hdr(['구분', '사용 기술 / 버전']),
-    ['개발 환경', 'Windows 11 + WSL2 Ubuntu 24.04'],
-    ['컨테이너', 'Docker 29.9 · Docker Compose v5'],
-    ['인증 서버 (IdP)', 'Keycloak 26.4 (start-dev, realm 자동 import)'],
-    ['웹 서비스 A · B', 'Node.js 20 · Express 4 · express-session'],
-    ['토큰 검증', 'jose 5 (JWT 서명 · JWKS 공개키 검증)'],
-    ['암호 기능', 'Node.js crypto 모듈 (AES-GCM · HKDF · Ed25519)'],
-    ['검증 · 캡처', 'Playwright 1.65 (Chromium 자동 조작)'],
-    ['발표자료', 'pptxgenjs (캡처·검증 결과로 자동 생성)'],
-  ].map((r, i) => (i === 0 ? r : r.map((c, j) => ({ text: c, options: { bold: j === 0, color: j === 0 ? C.text2 : C.text1, fill: { color: i % 2 ? C.background1 : C.background2 } } }))));
-  s.addTable(rows, { x: 0.5, y: 1.45, w: 6.6, colW: [1.9, 4.7], fontSize: 13.5, border: tableBorder, rowH: 0.6, valign: 'middle', margin: [0.04, 0.12, 0.04, 0.12], objectName: 'env-table' });
-  // 프로젝트 구조
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 7.45, y: 1.45, w: 5.38, h: 4.35, rectRadius: 0.08, fill: { color: C.text2 }, line: { type: 'none' }, objectName: 'tree-bg' });
+  const s = contentSlide('시스템 구성 · 환경', '구현 환경 · 프로젝트 구조');
+  // 프로젝트 구조 (중앙 단일 카드)
+  const tx = 2.17;
+  const tw = 9.0;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: tx, y: 1.4, w: tw, h: 4.45, rectRadius: 0.08, fill: { color: C.text2 }, line: { type: 'none' }, objectName: 'tree-bg' });
   const tree = [
     'keycloak-sso-lab/',
-    '├─ docker-compose.yml',
-    '├─ keycloak/realm-sso-lab.json',
+    '├─ docker-compose.yml            Keycloak + 서비스 A/B',
+    '├─ keycloak/realm-sso-lab.json   realm·클라이언트·사용자',
     '├─ services/',
-    '│  ├─ shared/  oidc.js · app.js · ui.js',
-    '│  ├─ service-a/  server.js',
-    '│  │             vault-crypto.js',
-    '│  └─ service-b/  server.js',
-    '│                sign-crypto.js',
-    '├─ capture/capture.mjs',
-    '└─ presentation/build-deck.js',
+    '│  ├─ shared/     oidc.js · app.js · ui.js',
+    '│  ├─ service-a/  server.js · vault-crypto.js',
+    '│  └─ service-b/  server.js · sign-crypto.js',
+    '├─ capture/capture.mjs           Playwright 검증·캡처',
+    '├─ video/                        시연 영상 녹화·합성',
+    '└─ presentation/build-deck.js    발표자료 생성',
   ].join('\n');
-  s.addText('프로젝트 구조', { x: 7.7, y: 1.6, w: 4.9, h: 0.35, fontSize: 13, bold: true, color: 'FCD34D', margin: 0, isTextBox: true, objectName: 'tree-title' });
-  s.addText(tree, { x: 7.7, y: 2.05, w: 4.95, h: 3.6, fontFace: MONO, fontSize: 13.5, color: C.background1, margin: 0, valign: 'top', isTextBox: true, objectName: 'tree' });
-  card(s, { x: 7.45, y: 5.98, w: 5.38, h: 0.87 });
+  s.addText('프로젝트 구조', { x: tx + 0.3, y: 1.55, w: tw - 0.6, h: 0.4, fontSize: 15, bold: true, color: 'FCD34D', margin: 0, isTextBox: true, objectName: 'tree-title' });
+  s.addText(tree, { x: tx + 0.3, y: 2.1, w: tw - 0.6, h: 3.6, fontFace: MONO, fontSize: 15, color: C.background1, margin: 0, valign: 'top', isTextBox: true, objectName: 'tree' });
+  card(s, { x: tx, y: 6.0, w: tw, h: 0.85 });
   s.addText([{ text: '실행  ', options: { bold: true, color: C.text2 } }, { text: 'docker compose up -d --build', options: { fontFace: MONO, color: C.text1 } }],
-    { x: 7.65, y: 5.98, w: 5.0, h: 0.87, fontSize: 14, valign: 'middle', margin: 0, isTextBox: true, objectName: 'run-cmd' });
+    { x: tx + 0.3, y: 6.0, w: tw - 0.6, h: 0.85, fontSize: 15, valign: 'middle', margin: 0, isTextBox: true, objectName: 'run-cmd' });
   s.addNotes('WSL2 우분투 위에서 Docker Compose로 Keycloak과 두 서비스를 함께 띄웁니다. 서비스는 Node.js Express로 만들었고, 외부 OIDC 라이브러리 대신 jose로 토큰 서명만 검증하도록 구현해 인증 흐름이 코드에 그대로 드러나게 했습니다. 명령 한 줄로 전체 환경이 재현됩니다.');
 }
 
@@ -514,8 +468,8 @@ pres.addSection({ title: 'SSO 동작 검증' });
       s.addText(`${ci * half + i + 1}. ${c.name}`, { x: x + 0.85, y, w: 5.05, h, fontSize: 11, color: C.text1, valign: 'middle', margin: 0, isTextBox: true, objectName: oname('check') });
     });
   });
-  s.addText(`capture/capture.mjs 실행 결과 (capture/output/results.json) · ${new Date(R.startedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', hour12: false })}`, { x: 0.5, y: 1.4 + half * step + 0.05, w: 12.33, h: 0.25, fontSize: 10, color: C.accent6, margin: 0, isTextBox: true, objectName: 'check-src' });
-  s.addNotes('모든 검증은 Playwright 스크립트가 실제 Chromium 브라우저를 조작하면서 자동으로 판정했습니다. 로그인, SSO, 로그아웃, 새 브라우저 세션, 암호 기능까지 20개 항목이 모두 통과했고, 스크립트를 다시 실행하면 같은 결과와 캡처를 재현할 수 있습니다.');
+  s.addText(`capture/capture.mjs 실행 결과 (capture/output/results.json) · ${new Date(R.startedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', hourCycle: 'h23' })}`, { x: 0.5, y: 1.4 + half * step + 0.05, w: 12.33, h: 0.25, fontSize: 10, color: C.accent6, margin: 0, isTextBox: true, objectName: 'check-src' });
+  s.addNotes(`모든 검증은 Playwright 스크립트가 실제 Chromium 브라우저를 조작하면서 자동으로 판정했습니다. 로그인, SSO, 로그아웃, 새 브라우저 세션, 암호 기능까지 ${checks.length}개 항목이 모두 통과했고, 스크립트를 다시 실행하면 같은 결과와 캡처를 재현할 수 있습니다.`);
 }
 
 // =================================================================== 18. 동작 원리 (시퀀스)
@@ -600,6 +554,9 @@ pres.addSection({ title: '동작 원리 · 마무리' });
     '',
     '# 3) SSO 검증 자동화 + 캡처 재현',
     'bash scripts/capture.sh --fresh',
+    '',
+    '# 4) 발표 영상 재생성 (시연 녹화 + 자막)',
+    'bash scripts/make-video.sh --fresh',
   ].join('\n');
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.7, y: 3.35, w: 7.6, h: 3.4, rectRadius: 0.08, fill: { color: '06121F' }, line: { type: 'none' }, objectName: 'cmd-bg' });
   s.addText(cmds, { x: 0.95, y: 3.5, w: 7.2, h: 3.15, fontFace: MONO, fontSize: 12, color: 'E2E8F0', valign: 'top', margin: 0, isTextBox: true, objectName: 'cmds' });
@@ -609,9 +566,10 @@ pres.addSection({ title: '동작 원리 · 마무리' });
     { text: 'keycloak/ — realm · 클라이언트 · 사용자 설정', options: { bullet: true, breakLine: true } },
     { text: 'capture/ — Playwright 검증 · 캡처 스크립트', options: { bullet: true, breakLine: true } },
     { text: 'presentation/ — 이 발표자료 생성 스크립트', options: { bullet: true, breakLine: true } },
+    { text: 'video/ — 발표 영상 자동 녹화 · 자막 합성', options: { bullet: true, breakLine: true } },
     { text: ' ', options: { breakLine: true } },
     { text: '발표 영상 (YouTube)', options: { bold: true, color: 'FCD34D', fontSize: 14, breakLine: true } },
-    { text: '[YouTube 링크 추가 예정]', options: {} },
+    { text: process.env.YOUTUBE_URL || '[YouTube 링크 추가 예정]', options: {} },
   ], { x: 8.65, y: 3.4, w: 4.0, h: 3.35, fontSize: 12.5, color: C.background1, valign: 'top', margin: 0, paraSpaceAfter: 4, isTextBox: true, objectName: 'components' });
   s.addNotes('소스코드는 GitHub에 공개했습니다. 저장소를 내려받아 docker compose 명령 하나로 같은 환경을 실행할 수 있고, capture 스크립트를 실행하면 이 발표의 검증과 캡처를 그대로 재현할 수 있습니다. 감사합니다.');
 }

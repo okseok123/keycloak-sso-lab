@@ -77,7 +77,8 @@ scripts/                    smoke.sh · capture.sh · build-deck.sh · make-vide
 
 ## 발표자료
 
-[`presentation/Keycloak_SSO_실습_발표자료.pptx`](presentation/Keycloak_SSO_실습_발표자료.pptx) — 캡처와 검증 결과로 자동 생성 (`presentation/build-deck.js`).
+[`presentation/Keycloak_SSO_실습_발표자료.pptx`](presentation/Keycloak_SSO_실습_발표자료.pptx) — 캡처와 검증 결과로 자동 생성 (`presentation/build-deck.js`, `scripts/build-deck.sh`).
+표지의 과목명·이름·학번은 저장소에 넣지 않고 `COURSE_NAME` · `AUTHOR_NAME` · `STUDENT_ID`, 마지막 장의 영상 링크는 `YOUTUBE_URL` 환경변수로 넘겨 빌드합니다.
 
 ## 발표 영상
 
