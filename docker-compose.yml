@@ -1,0 +1,81 @@
+# Keycloak SSO 실습 환경
+#  - keycloak  : 인증 서버(IdP)          http://sso.localhost:8080
+#  - service-a : CryptoVault (암호화 메모)  http://app-a.localhost:3001
+#  - service-b : SignDesk (전자서명)        http://app-b.localhost:3002
+# *.localhost 는 브라우저가 127.0.0.1 로 해석하므로 hosts 파일 수정이 필요 없다.
+# 서로 다른 호스트명을 사용해 서비스 간 쿠키가 공유되지 않는 상태에서도 SSO가 동작함을 보인다.
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # 브라우저가 보는 공개 주소 (토큰의 iss 값이 된다)
+      KC_HOSTNAME: http://sso.localhost:8080
+      # 컨테이너 간 통신(http://keycloak:8080)은 요청 호스트 기준으로 응답
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./keycloak/realm-sso-lab.json:/opt/keycloak/data/import/realm-sso-lab.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000; printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3; grep -q UP <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  service-a:
+    build:
+      context: ./services
+      dockerfile: service-a/Dockerfile
+    environment:
+      PORT: 3001
+      BASE_URL: http://app-a.localhost:3001
+      KC_PUBLIC_URL: http://sso.localhost:8080
+      KC_INTERNAL_URL: http://keycloak:8080
+      KC_REALM: sso-lab
+      OIDC_CLIENT_ID: service-a
+      OIDC_CLIENT_SECRET: service-a-lab-secret-7f3c9a1e
+      SESSION_SECRET: service-a-session-hmac-key-change-me
+      # AES-256 마스터 키 (32바이트 hex) - 실습용 값
+      VAULT_MASTER_KEY: 6f1d2c3b4a5968778695a4b3c2d1e0f1f2e3d4c5b6a798867564534231201f0e
+      DATA_DIR: /data
+    ports:
+      - "3001:3001"
+    volumes:
+      - vault-a:/data
+    depends_on:
+      keycloak:
+        condition: service_healthy
+
+  service-b:
+    build:
+      context: ./services
+      dockerfile: service-b/Dockerfile
+    environment:
+      PORT: 3002
+      BASE_URL: http://app-b.localhost:3002
+      KC_PUBLIC_URL: http://sso.localhost:8080
+      KC_INTERNAL_URL: http://keycloak:8080
+      KC_REALM: sso-lab
+      OIDC_CLIENT_ID: service-b
+      OIDC_CLIENT_SECRET: service-b-lab-secret-2b8e4d6f
+      SESSION_SECRET: service-b-session-hmac-key-change-me
+      # 서명 개인키를 감싸는 KEK (32바이트 hex) - 실습용 값
+      KEY_WRAP_KEY: a1b2c3d4e5f60718293a4b5c6d7e8f90112233445566778899aabbccddeeff00
+      DATA_DIR: /data
+    ports:
+      - "3002:3002"
+    volumes:
+      - signdesk-b:/data
+    depends_on:
+      keycloak:
+        condition: service_healthy
+
+volumes:
+  vault-a:
+  signdesk-b:

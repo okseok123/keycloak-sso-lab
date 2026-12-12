@@ -1,0 +1,267 @@
+{
+  "startedAt": "2026-12-12T13:13:47.669Z",
+  "checks": [
+    {
+      "name": "서비스 A 로그인 시 Keycloak 로그인 화면으로 리다이렉트",
+      "pass": true,
+      "detail": "http://sso.localhost:8080/realms/sso-lab/protocol/openid-connect/auth?response_type=code&client_id=service-a&redirect_uri=http%3A%2F%2Fapp-a.localhost%3A3001%2Fcallback&scope=openid+profile+email&state=…&nonce=…&code_challenge=…&code_challenge_method=S256"
+    },
+    {
+      "name": "서비스 A 로그인 성공 (대시보드 진입)",
+      "pass": true,
+      "detail": "sid=07ef2274-7418-9882-5909-4ac7eb87e0e6"
+    },
+    {
+      "name": "서비스 A는 Keycloak 로그인 화면에서 비밀번호로 인증 (acr=1)",
+      "pass": true,
+      "detail": "acr=1"
+    },
+    {
+      "name": "메모가 AES-256-GCM 암호문으로 저장되고 복호화 성공",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "변조 암호문/AAD 불일치/타 사용자 키 모두 복호화 거부",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "서비스 B 접근 시 로그인 화면 없이 바로 대시보드",
+      "pass": true,
+      "detail": "거친 요청 5개, Keycloak 로그인 화면 렌더링 없음"
+    },
+    {
+      "name": "서비스 B 가 SSO 쿠키로 인증됨 (acr=0)",
+      "pass": true,
+      "detail": "acr=0"
+    },
+    {
+      "name": "서비스 A·B 의 Keycloak sid 동일",
+      "pass": true,
+      "detail": "07ef2274-7418-9882-5909-4ac7eb87e0e6 = 07ef2274-7418-9882-5909-4ac7eb87e0e6"
+    },
+    {
+      "name": "서비스 A·B 의 auth_time 동일 (재인증 없음)",
+      "pass": true,
+      "detail": "2026. 12. 12. 22시 13분 52초 (1797081232)"
+    },
+    {
+      "name": "Ed25519 서명 생성 및 검증 성공",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "원본 문서 서명 검증 = 유효",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "본문 1글자 위조 시 서명 검증 실패",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Keycloak 에 alice 의 SSO 세션 1개 + 클라이언트 2개(service-a, service-b)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "로컬 로그아웃 후 재접속 → Keycloak 세션으로 비밀번호 없이 자동 로그인",
+      "pass": true,
+      "detail": "✅ SSO 로그인 — 비밀번호 입력 없이 기존 Keycloak 세션으로 인증됨"
+    },
+    {
+      "name": "SSO 로그아웃 후 서비스 B 접근 → Keycloak 로그인 요구",
+      "pass": true,
+      "detail": "http://sso.localhost:8080/realms/sso-lab/protocol/openid-connect/auth?response_type=code&client_id=service-b&redirect_uri=http%3A%2F%2Fapp-b.localhost%3A3002%2Fcallback&scope=openid+profile+email&state=…&nonce=…&code_challenge=…&code_challenge_method=S256"
+    },
+    {
+      "name": "서비스 B 가 Keycloak 백채널 로그아웃(logout_token)을 수신해 세션 파기",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Keycloak 관리 콘솔에서 alice 세션 사라짐",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "재로그인 직후 서비스 B 접근도 SSO 로 자동 로그인 (acr=0)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "새 브라우저 세션에서 서비스 B 접근 → 로그인 요구",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "새 브라우저 세션에서 서비스 A 접근 → 로그인 요구",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "브라우저 2 (bob) 는 별도의 Keycloak 세션(sid) 을 가짐",
+      "pass": true,
+      "detail": "95785457-1e7b-1d98-99a0-3dd2584ddf85"
+    }
+  ],
+  "chains": {
+    "loginA": [
+      {
+        "status": 302,
+        "url": "http://app-a.localhost:3001/login",
+        "location": "http://sso.localhost:8080/realms/sso-lab/protocol/openid-connect/auth?response_type=code&client_id=service-a&redirect_uri=http%3A%2F%2Fapp-a.localhost%3A3001%2Fcallback&scope=openid+profile+email&state=…&nonce=…&code_challenge=…&code_challenge_method=S256"
+      },
+      {
+        "status": 200,
+        "url": "http://sso.localhost:8080/realms/sso-lab/protocol/openid-connect/auth?response_type=code&client_id=service-a&redirect_uri=http%3A%2F%2Fapp-a.localhost%3A3001%2Fcallback&scope=openid+profile+email&state=…&nonce=…&code_challenge=…&code_challenge_method=S256",
+        "location": null
+      },
+      {
+        "status": 302,
+        "url": "http://sso.localhost:8080/realms/sso-lab/login-actions/authenticate?session_code=T4pq1T4KzqEnrw3besa7uPkKF4L975P6BvGfdWKqrjo&execution=d9b5bc67-c11f-4cbe-90cc-29997cf428a2&client_id=service-a&tab_id=DOAE-R7vDS4&client_data=eyJydSI6Imh0dHA6Ly9hcHAtYS5sb2NhbGhvc3Q6MzAwMS9jYWxsYmFjayIsInJ0IjoiY29kZSIsInN0IjoiaXRrdFRZN1k2Y0NVMlFFQ29TQ0lwZyJ9",
+        "location": "http://app-a.localhost:3001/callback?state=…&session_state=…&iss=…&code=…"
+      },
+      {
+        "status": 302,
+        "url": "http://app-a.localhost:3001/callback?state=…&session_state=…&iss=…&code=…",
+        "location": "/dashboard"
+      },
+      {
+        "status": 200,
+        "url": "http://app-a.localhost:3001/dashboard",
+        "location": null
+      }
+    ],
+    "ssoB": [
+      {
+        "status": 302,
+        "url": "http://app-b.localhost:3002/dashboard",
+        "location": "/login?returnTo=%2Fdashboard"
+      },
+      {
+        "status": 302,
+        "url": "http://app-b.localhost:3002/login?returnTo=%2Fdashboard",
+        "location": "http://sso.localhost:8080/realms/sso-lab/protocol/openid-connect/auth?response_type=code&client_id=service-b&redirect_uri=http%3A%2F%2Fapp-b.localhost%3A3002%2Fcallback&scope=openid+profile+email&state=…&nonce=…&code_challenge=…&code_challenge_method=S256"
+      },
+      {
+        "status": 302,
+        "url": "http://sso.localhost:8080/realms/sso-lab/protocol/openid-connect/auth?response_type=code&client_id=service-b&redirect_uri=http%3A%2F%2Fapp-b.localhost%3A3002%2Fcallback&scope=openid+profile+email&state=…&nonce=…&code_challenge=…&code_challenge_method=S256",
+        "location": "http://app-b.localhost:3002/callback?state=…&session_state=…&iss=…&code=…"
+      },
+      {
+        "status": 302,
+        "url": "http://app-b.localhost:3002/callback?state=…&session_state=…&iss=…&code=…",
+        "location": "/dashboard"
+      },
+      {
+        "status": 200,
+        "url": "http://app-b.localhost:3002/dashboard",
+        "location": null
+      }
+    ],
+    "globalLogout": [
+      {
+        "status": 302,
+        "url": "http://app-a.localhost:3001/logout",
+        "location": "http://sso.localhost:8080/realms/sso-lab/protocol/openid-connect/logout?id_token_hint=…&client_id=service-a&post_logout_redirect_uri=http%3A%2F%2Fapp-a.localhost%3A3001%2Flogged-out"
+      },
+      {
+        "status": 302,
+        "url": "http://sso.localhost:8080/realms/sso-lab/protocol/openid-connect/logout?id_token_hint=…&client_id=service-a&post_logout_redirect_uri=http%3A%2F%2Fapp-a.localhost%3A3001%2Flogged-out",
+        "location": "http://app-a.localhost:3001/logged-out"
+      },
+      {
+        "status": 200,
+        "url": "http://app-a.localhost:3001/logged-out",
+        "location": null
+      }
+    ],
+    "afterLogoutB": [
+      {
+        "status": 302,
+        "url": "http://app-b.localhost:3002/dashboard",
+        "location": "/login?returnTo=%2Fdashboard"
+      },
+      {
+        "status": 302,
+        "url": "http://app-b.localhost:3002/login?returnTo=%2Fdashboard",
+        "location": "http://sso.localhost:8080/realms/sso-lab/protocol/openid-connect/auth?response_type=code&client_id=service-b&redirect_uri=http%3A%2F%2Fapp-b.localhost%3A3002%2Fcallback&scope=openid+profile+email&state=…&nonce=…&code_challenge=…&code_challenge_method=S256"
+      },
+      {
+        "status": 200,
+        "url": "http://sso.localhost:8080/realms/sso-lab/protocol/openid-connect/auth?response_type=code&client_id=service-b&redirect_uri=http%3A%2F%2Fapp-b.localhost%3A3002%2Fcallback&scope=openid+profile+email&state=…&nonce=…&code_challenge=…&code_challenge_method=S256",
+        "location": null
+      }
+    ]
+  },
+  "values": {
+    "sidA": "07ef2274-7418-9882-5909-4ac7eb87e0e6",
+    "authTimeA": "2026. 12. 12. 22시 13분 52초 (1797081232)",
+    "acrA": "1",
+    "sidB": "07ef2274-7418-9882-5909-4ac7eb87e0e6",
+    "authTimeB": "2026. 12. 12. 22시 13분 52초 (1797081232)",
+    "acrB": "0",
+    "cookies": [
+      {
+        "domain": "sso.localhost",
+        "name": "AUTH_SESSION_ID",
+        "httpOnly": true,
+        "sameSite": "None",
+        "path": "/realms/sso-lab/",
+        "value": "MDdlZjIyNzQtNzQxOC…"
+      },
+      {
+        "domain": "sso.localhost",
+        "name": "KC_AUTH_SESSION_HASH",
+        "httpOnly": false,
+        "sameSite": "None",
+        "path": "/realms/sso-lab/",
+        "value": "TPYlriEt2JamKakQYZ…"
+      },
+      {
+        "domain": "sso.localhost",
+        "name": "KEYCLOAK_SESSION",
+        "httpOnly": false,
+        "sameSite": "None",
+        "path": "/realms/sso-lab/",
+        "value": "TPYlriEt2JamKakQYZ…"
+      },
+      {
+        "domain": "sso.localhost",
+        "name": "KC_RESTART",
+        "httpOnly": true,
+        "sameSite": "None",
+        "path": "/realms/sso-lab/",
+        "value": "eyJhbGciOiJkaXIiLC…"
+      },
+      {
+        "domain": "sso.localhost",
+        "name": "KEYCLOAK_IDENTITY",
+        "httpOnly": true,
+        "sameSite": "None",
+        "path": "/realms/sso-lab/",
+        "value": "eyJhbGciOiJIUzUxMi…"
+      },
+      {
+        "domain": "app-a.localhost",
+        "name": "a.sid",
+        "httpOnly": true,
+        "sameSite": "Lax",
+        "path": "/",
+        "value": "s%3A-3_kQA-forpFzQ…"
+      },
+      {
+        "domain": "app-b.localhost",
+        "name": "b.sid",
+        "httpOnly": true,
+        "sameSite": "Lax",
+        "path": "/",
+        "value": "s%3AeGaFfu32RQGw9N…"
+      }
+    ]
+  },
+  "finishedAt": "2026-12-12T13:14:20.069Z"
+}

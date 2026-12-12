@@ -1,0 +1,11 @@
+node_modules/
+data/
+*.log
+.env
+.venv/
+__pycache__/
+~$*.pptx
+# 빌드 중간 산출물 / 로컬 전용
+presentation/qa/
+scripts/.local-*.sh
+capture/output/*.tmp

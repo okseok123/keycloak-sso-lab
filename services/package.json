@@ -1,0 +1,16 @@
+{
+  "name": "keycloak-sso-services",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Keycloak SSO 실습용 웹 서비스 A(CryptoVault), B(SignDesk)",
+  "scripts": {
+    "start:a": "node service-a/server.js",
+    "start:b": "node service-b/server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "jose": "^5.9.6"
+  }
+}

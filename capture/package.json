@@ -1,0 +1,8 @@
+{
+  "name": "sso-capture",
+  "private": true,
+  "type": "module",
+  "description": "Playwright 로 SSO 시나리오를 자동 실행하며 화면을 캡처",
+  "scripts": { "capture": "node capture.mjs" },
+  "dependencies": { "playwright": "1.65.2" }
+}

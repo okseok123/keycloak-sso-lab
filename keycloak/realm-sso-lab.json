@@ -1,0 +1,93 @@
+{
+  "realm": "sso-lab",
+  "displayName": "SSO Lab",
+  "displayNameHtml": "<b>SSO Lab</b> · Keycloak",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "passwordPolicy": "length(8) and digits(1) and specialChars(1)",
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "accessTokenLifespan": 300,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["ko", "en"],
+  "defaultLocale": "ko",
+  "defaultSignatureAlgorithm": "RS256",
+  "clients": [
+    {
+      "clientId": "service-a",
+      "name": "Service A · CryptoVault",
+      "description": "AES-256-GCM 암호화 메모 금고",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "service-a-lab-secret-7f3c9a1e",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "http://app-a.localhost:3001",
+      "baseUrl": "/",
+      "redirectUris": ["http://app-a.localhost:3001/callback"],
+      "webOrigins": ["http://app-a.localhost:3001"],
+      "frontchannelLogout": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://app-a.localhost:3001/logged-out",
+        "backchannel.logout.url": "http://service-a:3001/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false"
+      }
+    },
+    {
+      "clientId": "service-b",
+      "name": "Service B · SignDesk",
+      "description": "Ed25519 전자서명 문서 서비스",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "service-b-lab-secret-2b8e4d6f",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "http://app-b.localhost:3002",
+      "baseUrl": "/",
+      "redirectUris": ["http://app-b.localhost:3002/callback"],
+      "webOrigins": ["http://app-b.localhost:3002"],
+      "frontchannelLogout": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://app-b.localhost:3002/logged-out",
+        "backchannel.logout.url": "http://service-b:3002/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "email": "alice@sso-lab.local",
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Kim",
+      "credentials": [{ "type": "password", "value": "Alice!2345", "temporary": false }]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "email": "bob@sso-lab.local",
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Lee",
+      "credentials": [{ "type": "password", "value": "Bob!23456", "temporary": false }]
+    }
+  ]
+}
