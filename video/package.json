@@ -1,0 +1,9 @@
+{
+  "name": "sso-video",
+  "private": true,
+  "type": "module",
+  "description": "Keycloak SSO 실습 발표 영상: 브라우저 자동 시연 녹화 + 슬라이드 + 자막 합성",
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}

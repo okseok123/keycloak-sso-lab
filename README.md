@@ -71,9 +71,20 @@ services/
   service-b/                SignDesk (sign-crypto.js: Ed25519 + 키 래핑)
 capture/capture.mjs         Playwright 검증 · 캡처 스크립트
 presentation/               발표자료(PPTX)와 생성 스크립트
-scripts/                    smoke.sh · capture.sh · build-deck.sh
+video/                      발표 영상 녹화(record.mjs) · 합성(compose.mjs)
+scripts/                    smoke.sh · capture.sh · build-deck.sh · make-video.sh
 ```
 
 ## 발표자료
 
-[`presentation/Keycloak_SSO_실습_발표자료.pptx`](presentation/Keycloak_SSO_실습_발표자료.pptx) — 20장, 캡처와 검증 결과로 자동 생성 (`presentation/build-deck.js`).
+[`presentation/Keycloak_SSO_실습_발표자료.pptx`](presentation/Keycloak_SSO_실습_발표자료.pptx) — 캡처와 검증 결과로 자동 생성 (`presentation/build-deck.js`).
+
+## 발표 영상
+
+```bash
+bash scripts/make-video.sh --fresh   # 스택 초기화 → 브라우저 시연 녹화 → 슬라이드·자막 합성
+```
+
+- 가상 디스플레이(Xvfb)에 실제 Chromium 창을 띄워 시나리오를 시연하고 ffmpeg 로 녹화합니다. 마우스는 xdotool 로 실제 포인터를 움직입니다.
+- 앞뒤에 발표자료 슬라이드(`presentation/qa/deck.pdf`, `scripts/build-deck.sh` 로 생성)를 붙이고 한글 자막을 입힙니다.
+- 결과: `video/output/Keycloak_SSO_발표영상.mp4` (1080p, 자막 포함), `video/output/Keycloak_SSO_발표영상.srt` (YouTube 자막 업로드용). 음성은 없습니다.

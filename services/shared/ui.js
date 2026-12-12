@@ -6,7 +6,7 @@ export const json = (o) => JSON.stringify(o, null, 2);
 export const fmtTime = (sec) => {
   if (!sec) return '-';
   const d = new Date(sec * 1000);
-  return `${d.toLocaleString('ko-KR', { hour12: false, timeZone: 'Asia/Seoul' })} <span class="muted small">(${sec})</span>`;
+  return `${d.toLocaleString('ko-KR', { hourCycle: 'h23', timeZone: 'Asia/Seoul' })} <span class="muted small">(${sec})</span>`;
 };
 
 export const jwtParts = (jwt) => String(jwt).split('.');

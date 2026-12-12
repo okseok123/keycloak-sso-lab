@@ -9,3 +9,4 @@ __pycache__/
 presentation/qa/
 scripts/.local-*.sh
 capture/output/*.tmp
+video/output/

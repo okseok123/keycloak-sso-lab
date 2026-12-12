@@ -89,7 +89,7 @@ app.post('/vault', requireAuth, (req, res) => {
   const u = userRec(sub);
   const id = crypto.randomUUID();
   const enc = vc.encrypt({ sub, salt: u.salt, noteId: id, plaintext: content });
-  u.notes.unshift({ id, title, enc, plainSha256: sha256hex(content), createdAt: new Date().toLocaleString('ko-KR', { hour12: false, timeZone: 'Asia/Seoul' }) });
+  u.notes.unshift({ id, title, enc, plainSha256: sha256hex(content), createdAt: new Date().toLocaleString('ko-KR', { hourCycle: 'h23', timeZone: 'Asia/Seoul' }) });
   db.save();
   app.locals.audit.add('NOTE_ENCRYPTED', username, `메모 "${title}" AES-256-GCM 암호화 저장 (${Buffer.from(enc.ct, 'base64').length} bytes)`);
   res.redirect(`/vault/${id}`);

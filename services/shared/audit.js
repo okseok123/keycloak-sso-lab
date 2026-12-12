@@ -3,7 +3,7 @@ export function createAudit(limit = 12) {
   const items = [];
   return {
     add(type, user, detail) {
-      const time = new Date().toLocaleTimeString('ko-KR', { hour12: false, timeZone: 'Asia/Seoul' });
+      const time = new Date().toLocaleTimeString('ko-KR', { hourCycle: 'h23', timeZone: 'Asia/Seoul' });
       items.unshift({ time, type, user: user || '-', detail });
       if (items.length > limit) items.length = limit;
       console.log(`[audit] ${time} ${type} ${user || '-'} ${detail}`);
